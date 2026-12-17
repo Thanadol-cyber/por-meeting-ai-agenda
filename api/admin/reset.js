@@ -18,7 +18,7 @@ export default handler(['POST'], async (req) => {
   const items = await loadItems();
   const now = new Date().toISOString();
   const targets = items.filter((it) => it.meeting_week === week && it.status === 'pending');
-  await updateRows('Items', targets.map((it) => ({ row: it._row, obj: toRowObj({ ...strip(it), status: 'cut', updated_at: now, version: it.version + 1 }) })));
+  await updateRows('Items', targets.map((it) => ({ row: it._row, match: { item_id: it.item_id, version: String(it.version) }, obj: toRowObj({ ...strip(it), status: 'cut', updated_at: now, version: it.version + 1 }) })));
   await audit('admin', 'reset_week', '', null, { week, count: targets.length, backup });
   return { ok: true, week, count: targets.length, backup };
 });

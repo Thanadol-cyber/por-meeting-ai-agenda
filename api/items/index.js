@@ -1,12 +1,13 @@
 import { handler, body } from '../../lib/http.js';
 import { requireSession } from '../../lib/auth.js';
 import { appendRows, readTable } from '../../lib/sheets.js';
-import { loadItems, loadBranches, carryOver, sortAgenda, toRowObj, newId, strip, weekStats, audit, resetConfirmText } from '../../lib/items.js';
+import { loadItems, loadBranches, carryOver, sortAgenda, agendaSummary, toRowObj, newId, strip, weekStats, audit, resetConfirmText } from '../../lib/items.js';
 import { meetingWeekFor, currentMeetingWeek, cutoffFor, isValidWeek } from '../../lib/week.js';
 import { cleanCards, httpError } from '../../lib/schema.js';
 
 // GET  /api/items?week=YYYY-MM-DD  สาขาเห็นของตัวเอง คุณเอ็มเห็นทุกสาขา
-// POST /api/items {cards:[...]}     สาขาบันทึกการ์ดที่ยืนยันแล้ว server ใส่ meeting_week เอง
+// POST /api/items {cards:[...]}     สาขาบันทึกเรื่องที่กรอกเอง (หมวด หัวข้อ รายละเอียด ต้องการให้ช่วยอะไร ความด่วน)
+//                                   server ใส่ meeting_week เอง
 export default handler(['GET', 'POST'], async (req) => {
   const s = requireSession(req, ['branch', 'admin']);
   const now = new Date();
@@ -51,6 +52,7 @@ export default handler(['GET', 'POST'], async (req) => {
     cutoff: cutoffFor(week).toISOString(),
     branches: branches.map((b) => ({ branch_id: b.branch_id, name: b.name })),
     items: sortAgenda(agenda).map(strip),
+    summary: agendaSummary(agenda, branches),
     notes: notes.filter((n) => ids.has(n.item_id)).map(({ _row, ...n }) => n),
     meeting: meeting ? { status: meeting.status, started_at: meeting.started_at, closed_at: meeting.closed_at, summary_sent_at: meeting.summary_sent_at } : { status: 'not_started' },
     stats: weekStats(all, week),
