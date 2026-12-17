@@ -65,6 +65,7 @@ textarea.small { min-height: 72px; }
 .item button.link { all: unset; cursor: pointer; display: block; width: 100%; }
 .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--neutral-field); color: var(--ink-2); }
 .badge.urgent { background: var(--urgent); color: #fff; }
+.badge.soon { background: var(--issue-field); color: var(--issue-ink); }
 .badge.done { background: var(--done-field); color: var(--done-ink); }
 .badge.cut { background: var(--neutral-field); color: var(--muted); text-decoration: line-through; }
 .badge.carried, .badge.old { background: var(--pending-field); color: var(--decide-ink); }
@@ -78,12 +79,12 @@ textarea.small { min-height: 72px; }
 .thumb button { position: absolute; top: 2px; right: 2px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; cursor: pointer; }
 .imgs a img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; }
 
-.question { background: var(--pending-field); border-radius: var(--radius); padding: 12px; }
 .err { color: var(--urgent); font-weight: 600; }
 .muted { color: var(--muted); }
 .rich p { margin: 0 0 6px; } .rich ul, .rich ol { margin: 0 0 6px; padding-left: 20px; } .rich h4 { margin: 8px 0 4px; font-size: 15px; }
 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 12px; display: flex; gap: 12px; align-items: center; z-index: 10; max-width: calc(100vw - 32px); }
+.toast[hidden] { display: none; }
 .toast button { background: none; border: 0; color: var(--on-ink-action); font-weight: 700; cursor: pointer; min-height: 36px; }
 
 .boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
@@ -104,3 +105,30 @@ textarea.small { min-height: 72px; }
 .screen h2 { font-size: 40px; margin: 8px 0; line-height: 1.25; }
 .screen .big { font-size: 22px; }
 @media (max-width: 900px) { .screen { grid-template-columns: 1fr; } }
+
+/* ฟอร์มกรอกเรื่องเอง */
+.h2 { font-size: 18px; margin: 0; }
+.field > label { font-weight: 600; font-size: 14px; }
+div.field { display: flex; flex-direction: column; gap: 6px; }
+select.inline { width: auto; min-height: 36px; padding: 4px 10px; font-size: 14px; }
+fieldset.urg { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+fieldset.urg legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; padding: 0; }
+.urg-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--control-border); border-radius: 10px; background: var(--surface); cursor: pointer; min-height: 44px; }
+.urg-opt input { margin: 4px 0 0; width: 20px; height: 20px; accent-color: var(--ink); flex: none; }
+.urg-opt > span { display: flex; flex-direction: column; }
+.urg-opt:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.urg-opt.urgent:has(input:checked) { border-color: var(--urgent); box-shadow: inset 0 0 0 1px var(--urgent); }
+.help { margin: 0; }
+.help-screen { margin-top: 12px; color: var(--on-ink-action); }
+.help-screen strong { color: var(--on-ink-action); }
+
+/* สรุปหน้าคุณเอ็ม */
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.sum-branch { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+.sum-branch-name { font-weight: 700; font-size: 14px; color: var(--ink-2); }
+.sum-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.sum-list li { padding: 6px 0; border-top: 1px solid var(--line); }
+.sum-list li:first-child { border-top: 0; }
+.sum-list .link { all: unset; cursor: pointer; display: block; width: 100%; }
+.sum-list .link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.sum-list .sub { margin: 2px 0 0; }

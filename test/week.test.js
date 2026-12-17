@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { meetingWeekFor, currentMeetingWeek, cutoffFor, todayBkk, isValidWeek, thaiLongDate } from '../lib/week.js';
+import { meetingWeekFor, currentMeetingWeek, cutoffFor, todayBkk, isValidWeek } from '../lib/week.js';
 
 // เวลาไทย = UTC+7
 const bkk = (s) => new Date(`${s}+07:00`);
@@ -41,8 +41,4 @@ test('isValidWeek รับเฉพาะวันเสาร์', () => {
   assert.equal(isValidWeek('2026-12-19'), true);
   assert.equal(isValidWeek('2026-12-18'), false);
   assert.equal(isValidWeek('x'), false);
-});
-
-test('วันที่ใน prompt เป็นภาษาไทย', () => {
-  assert.match(thaiLongDate('2026-12-17'), /วันพฤหัสบดีที่ 17 ธ.ค. 2569/);
 });

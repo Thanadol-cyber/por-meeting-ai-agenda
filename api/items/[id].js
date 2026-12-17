@@ -7,7 +7,7 @@ import { cleanAdminPatch, cleanBranchPatch, LIMITS, httpError } from '../../lib/
 
 // PATCH /api/items/:id  ต้องส่ง version มาด้วยเพื่อกันการเขียนทับกัน (ได้ 409 ถ้ามีคนแก้ก่อน)
 // คุณเอ็ม: สถานะ ความด่วน หมวด ข้อสรุป ผู้รับผิดชอบ วันกำหนดเสร็จ และ note (โน้ตส่วนตัว)
-// สาขา: แก้หัวข้อ/รายละเอียด/หมวด/ความด่วน หรือลบ ของตัวเอง ก่อนปิดรับ
+// สาขา: แก้หัวข้อ/รายละเอียด/ต้องการให้ช่วยอะไร/หมวด/ความด่วน หรือลบ ของตัวเอง ก่อนปิดรับ
 export default handler(['PATCH'], async (req) => {
   const s = requireSession(req, ['branch', 'admin']);
   const id = String(req.query.id || '');
@@ -39,7 +39,8 @@ export default handler(['PATCH'], async (req) => {
       throw Object.assign(httpError(409, 'มีคนแก้เรื่องนี้ไปก่อนแล้ว โหลดข้อมูลล่าสุดแล้ว ลองอีกครั้ง'), {});
     }
     updated = { ...updated, ...patch, updated_at: new Date().toISOString(), version: item.version + 1 };
-    await updateRow('Items', item._row, toRowObj(updated));
+    // match: ถ้าระหว่างนี้มีคนเขียนแถวนี้ไปก่อน Apps Script จะไม่เขียนทับ (ได้ 409)
+    await updateRow('Items', item._row, toRowObj(updated), { item_id: item.item_id, version: String(item.version) });
     const before = Object.fromEntries(Object.keys(patch).map((k) => [k, item[k]]));
     await audit(s.role === 'admin' ? 'admin' : `branch:${s.branch_id}`, 'update', id, before, patch);
   }

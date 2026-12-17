@@ -1,34 +1,41 @@
 // เซิร์ฟเวอร์สำหรับลองบนเครื่อง เลียนแบบ Vercel Functions แบบง่าย
 //   npm run dev   แล้วเปิด http://localhost:3000
-// ค่าเริ่มต้นใช้ข้อมูลในหน่วยความจำ + AI จำลอง (ไม่ต้องมีคีย์จริง)
+// ข้อมูลอยู่ในตัวจำลอง Apps Script (รัน apps-script/Code.gs จริงในหน่วยความจำ) ไม่ต้องมีบัญชี Google หรือคีย์ใดๆ
+// ถ้าตั้ง APPS_SCRIPT_URL และ SHARED_SECRET ไว้ จะต่อ Apps Script ตัวจริงแทน
 // PIN ทดสอบทุกสาขา = 1234 รหัสคุณเอ็ม = admin1234 (ใช้เฉพาะบนเครื่องนี้)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 process.env.NODE_ENV ||= 'development';
-process.env.SHEET_ID ||= 'memory';
-process.env.GEMINI_API_KEY ||= 'mock';
-process.env.BLOB_READ_WRITE_TOKEN ||= 'mock';
 process.env.LINE_CHANNEL_ACCESS_TOKEN ||= 'mock';
 process.env.LINE_GROUP_ID ||= 'mock-group';
 process.env.SESSION_SECRET ||= 'dev-only-session-secret-0123456789abcdef';
 
 const { hashSecret } = await import('../lib/auth.js');
-const { _memoryReset } = await import('../lib/sheets.js');
 process.env.ADMIN_PASSWORD_HASH ||= hashSecret('admin1234');
-if (process.env.SHEET_ID === 'memory') {
+
+if (!process.env.APPS_SCRIPT_URL) {
+  const { startAppsScriptEmulator } = await import('./apps-script-emulator.mjs');
+  const secret = crypto.randomBytes(24).toString('hex');
+  const gas = await startAppsScriptEmulator({ secret });
+  process.env.APPS_SCRIPT_URL = gas.url;
+  process.env.SHARED_SECRET = secret;
+  gas.call('setup');
   const pin = hashSecret('1234');
-  _memoryReset({
-    Branches: [
+  gas.call('append', {
+    sheet: 'Branches',
+    rows: [
       { branch_id: 'mendori', name: 'Mendori Ramen', pin_hash: pin, active: 'TRUE' },
       { branch_id: 'sd-nasan', name: "Salmon's Day หน้าศาล", pin_hash: pin, active: 'TRUE' },
       { branch_id: 'sd-bansushi', name: "Salmon's Day บ้านซูชิ", pin_hash: pin, active: 'TRUE' },
       { branch_id: 'sdp-bangsaen', name: "Salmon's Day Plus บางแสน", pin_hash: pin, active: 'TRUE' },
     ],
   });
+  console.log(`ตัวจำลอง Apps Script ${gas.url}`);
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
