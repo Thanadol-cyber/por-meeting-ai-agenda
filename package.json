@@ -1,0 +1,17 @@
+{
+  "name": "por-meeting-ai-agenda",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Weekly Meeting Agenda AI สำหรับ 4 สาขา (Mendori Ramen / Salmon's Day)",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node --test test/*.test.js",
+    "hash": "node scripts/hash-secret.mjs",
+    "setup-sheet": "node scripts/setup-sheet.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
